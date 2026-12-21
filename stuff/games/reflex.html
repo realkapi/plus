@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Refleksu</title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 20px;
+        font-family: Arial, sans-serif;
+        background: #111;
+        color: white;
+        text-align: center;
+    }
+
+    #gameBox {
+        width: 250px;
+        height: 250px;
+        background: red;
+        margin: 20px auto;
+        border-radius: 20px;
+        transition: 0.3s;
+        cursor: pointer;
+    }
+
+    table {
+        width: 60%;
+        margin: 20px auto;
+        border-collapse: collapse;
+        font-size: 18px;
+    }
+    th, td {
+        border: 1px solid #555;
+        padding: 10px;
+    }
+    th {
+        background: #222;
+    }
+</style>
+
+</head>
+<body>
+
+<h1>🎮 Test Refleksu 2.0</h1>
+<p>Kliknij zielony kwadrat jak najszybciej, gdy się pojawi</p>
+
+<h2 id="status">Kliknij, aby rozpocząć rundę</h2>
+
+<div id="gameBox"></div>
+
+<h2>📊 Statystyki</h2>
+<p>Liczba prób: <span id="tries">0</span></p>
+<p>Średni czas: <span id="avg">0</span> ms</p>
+<p>Rekord (najlepszy czas): <span id="record">-</span> ms</p>
+
+<h2>🏆 Podium (Top 5 wyników)</h2>
+<table>
+    <tr>
+        <th>Miejsce</th>
+        <th>Czas (ms)</th>
+    </tr>
+    <tbody id="podium"></tbody>
+</table>
+
+<script>
+/* ============================
+      ZMIENNE GRY
+============================= */
+let box = document.getElementById("gameBox");
+let statusText = document.getElementById("status");
+
+let tries = 0;
+let reactionStart = 0;
+let waiting = false;
+
+let results = JSON.parse(localStorage.getItem("reaction_results") || "[]");
+
+/* ============================
+      AKTUALIZACJA STATYSTYK
+============================= */
+function updateStats() {
+    // próby
+    document.getElementById("tries").textContent = results.length;
+
+    // średnia
+    if (results.length > 0) {
+        const avg = Math.round(results.reduce((a,b)=>a+b) / results.length);
+        document.getElementById("avg").textContent = avg;
+    }
+
+    // rekord
+    if (results.length > 0) {
+        const best = Math.min(...results);
+        document.getElementById("record").textContent = best;
+    }
+
+    // podium
+    const podium = [...results].sort((a, b) => a - b).slice(0, 5);
+    let html = "";
+    podium.forEach((r, i) => {
+        html += `<tr><td>${i+1}</td><td>${r}</td></tr>`;
+    });
+    document.getElementById("podium").innerHTML = html;
+}
+
+updateStats();
+
+/* ============================
+      START NOWEJ RUNDY
+============================= */
+function startRound() {
+    waiting = true;
+    statusText.textContent = "Czekaj na zielony...";
+    box.style.background = "red";
+
+    let randomTime = Math.random() * 2000 + 800;
+
+    setTimeout(() => {
+        box.style.background = "green";
+        statusText.textContent = "KLIKNIJ TERAZ!";
+        reactionStart = Date.now();
+        waiting = false;
+    }, randomTime);
+}
+
+/* ============================
+      KLIKNIĘCIE W POLE
+============================= */
+box.addEventListener("click", () => {
+
+    // za wcześnie
+    if (waiting) {
+        statusText.textContent = "Za wcześnie! Próba anulowana.";
+        return startRound();
+    }
+
+    // właściwa reakcja
+    if (box.style.background === "green") {
+        let reactionTime = Date.now() - reactionStart;
+
+        statusText.textContent = "Twój czas: " + reactionTime + " ms";
+
+        // zapis wyniku
+        results.push(reactionTime);
+        localStorage.setItem("reaction_results", JSON.stringify(results));
+
+        updateStats();
+
+        // następna runda
+        setTimeout(startRound, 1000);
+    }
+});
+
+/* start gry */
+startRound();
+</script>
+
+</body>
+</html>

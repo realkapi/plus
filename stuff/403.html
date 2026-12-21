@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<head>
+    <meta charset="UTF-8">
+    <title>Plus - About</title>
+    <style>
+        .wrapper {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			min-height: 90vh;        /* wysokość całego ekranu */
+		}
+
+		.centered-box {
+			padding: 2rem 3rem;
+			background: #fff;
+			border-radius: 8px;
+			box-shadow: 0 4px 12px rgba(0,0,0,.1);
+			font-family: system-ui, sans-serif;
+			font-size: 1.2rem;
+			color: #333;
+			text-align: center;
+		}
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="centered-box">
+		<img src="{{ url_for('static', filename='angry.png') }}" alt="X_X">
+            <h1>403</h1>
+			<p>Nic tu nie ma! Idź sobie!</p>
+			<!-- <p>Nie masz uprawnień do wyświetlenia: <code>{{ requested_path }}</code></p> --!>
+			<a href="{{ url_for('home') }}">← Powrót na start</a>
+    </div>
+</div>
+
+</body>
+</html>
+{% endblock %}

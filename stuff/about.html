@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<head>
+    <meta charset="UTF-8">
+    <title>Plus - About</title>
+    <style>
+        .wrapper {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			min-height: 90vh;        /* wysokość całego ekranu */
+		}
+
+		.centered-box {
+			padding: 2rem 3rem;
+			background: #fff;
+			border-radius: 8px;
+			box-shadow: 0 4px 12px rgba(0,0,0,.1);
+			font-family: system-ui, sans-serif;
+			font-size: 1.2rem;
+			color: #333;
+			text-align: center;
+		}
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="centered-box">
+		<img src="{{ url_for('static', filename='favicon.png') }}" alt="+">
+        <!-- <h1>Project PLUS!</h1>
+		Plus is a social media which is kind of revival of other ones I am to name due to 
+		trademark/copyright. Veterans know what do I mean :) Anyway thanks for checking out
+		my project and I hope that you like it, because I make it alone with help of my
+		beloved clanker ChatGPT.<p> --!>
+		<h1>Plus</h1>
+		Plus to forum/social media bazujące na innych social mediach z lat 2015-2019 mające 
+		na celu przywrócenie atmosfery internetu z tamtych czasów... Lub po prostu być czymś
+		nowym i świeżym dla niektórych szarych użytkowników znudzonych nowoczesnymi nudnymi 
+		serwisami/mediami. Dziękuję Ci za obejrzenie mojego projektu! I PAMIĘTAJ! Uśmiechnij
+		się :)
+		<h4>- Kapi</h4>
+    </div>
+</div>
+
+</body>
+</html>
+{% endblock %}

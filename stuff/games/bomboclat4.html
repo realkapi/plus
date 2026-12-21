@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Losowy Labirynt</title>
+<style>
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background: #ddd;
+        margin: 0;
+    }
+    #game {
+        width: 600px;
+        height: 600px;
+        background: #fafafa;
+        border: 3px solid black;
+        position: relative;
+    }
+    #player {
+        width: 20px;
+        height: 20px;
+        background: red;
+        position: absolute;
+        z-index: 10;
+    }
+    .wall {
+        position: absolute;
+        background: #333;
+    }
+</style>
+</head>
+<body>
+
+<div id="game">
+    <div id="player"></div>
+</div>
+
+<script>
+const game = document.getElementById("game");
+const player = document.getElementById("player");
+
+const size = 20;       // 20x20 komórek
+const cell = 30;       // szerokie korytarze
+let x = 0, y = 0;
+
+//---------------------------------------------------
+// GENEROWANIE LABIRYNTU (Recursive Backtracking)
+//---------------------------------------------------
+function generateMaze(w, h) {
+    let maze = [];
+    for (let i = 0; i < h; i++) {
+        maze[i] = [];
+        for (let j = 0; j < w; j++)
+            maze[i][j] = { visited: false, walls: [true, true, true, true] };
+    }
+
+    function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            let j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function carve(x, y) {
+        maze[y][x].visited = true;
+
+        for (let dir of shuffle([0,1,2,3])) {
+            let nx = x, ny = y;
+
+            if (dir === 0) ny--;
+            if (dir === 1) nx++;
+            if (dir === 2) ny++;
+            if (dir === 3) nx--;
+
+            if (nx >= 0 && nx < w && ny >= 0 && ny < h && !maze[ny][nx].visited) {
+                maze[y][x].walls[dir] = false;
+                maze[ny][nx].walls[(dir + 2) % 4] = false;
+                carve(nx, ny);
+            }
+        }
+    }
+
+    carve(0, 0);
+    return maze;
+}
+
+const maze = generateMaze(size, size);
+
+//---------------------------------------------------
+// RYSOWANIE ŚCIAN
+//---------------------------------------------------
+function drawWalls() {
+    for (let gy = 0; gy < size; gy++) {
+        for (let gx = 0; gx < size; gx++) {
+            const cellData = maze[gy][gx];
+            const px = gx * cell;
+            const py = gy * cell;
+
+            if (cellData.walls[0]) addWall(px, py, cell, 3);
+            if (cellData.walls[1]) addWall(px + cell, py, 3, cell);
+            if (cellData.walls[2]) addWall(px, py + cell, cell, 3);
+            if (cellData.walls[3]) addWall(px, py, 3, cell);
+        }
+    }
+}
+
+function addWall(x, y, w, h) {
+    const wall = document.createElement("div");
+    wall.className = "wall";
+    wall.style.left = x + "px";
+    wall.style.top = y + "px";
+    wall.style.width = w + "px";
+    wall.style.height = h + "px";
+    game.appendChild(wall);
+}
+
+drawWalls();
+
+const walls = document.querySelectorAll(".wall");
+
+//---------------------------------------------------
+// KOLIZJE
+//---------------------------------------------------
+function collides(nx, ny) {
+    const p = {
+        left: nx,
+        top: ny,
+        right: nx + player.offsetWidth,
+        bottom: ny + player.offsetHeight
+    };
+    for (const wall of walls) {
+        const w = {
+            left: wall.offsetLeft,
+            top: wall.offsetTop,
+            right: wall.offsetLeft + wall.offsetWidth,
+            bottom: wall.offsetTop + wall.offsetHeight
+        };
+        if (p.right > w.left &&
+            p.left < w.right &&
+            p.bottom > w.top &&
+            p.top < w.bottom) return true;
+    }
+    return false;
+}
+
+function reset() {
+    x = 5;
+    y = 5;
+    player.style.left = x + "px";
+    player.style.top = y + "px";
+}
+
+reset();
+
+//---------------------------------------------------
+// RUCH
+//---------------------------------------------------
+document.addEventListener("keydown", e => {
+    let dx = 0, dy = 0;
+
+    if (e.key === "ArrowUp") dy = -3;
+    if (e.key === "ArrowDown") dy = 3;
+    if (e.key === "ArrowLeft") dx = -3;
+    if (e.key === "ArrowRight") dx = 3;
+
+    const nx = x + dx;
+    const ny = y + dy;
+
+    if (!collides(nx, ny)) {
+        x = nx;
+        y = ny;
+        player.style.left = x + "px";
+        player.style.top = y + "px";
+    } else {
+        reset();
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="265.50342mm"
+   height="139.4285mm"
+   viewBox="0 0 265.50342 139.4285"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="logo.svg"
+   inkscape:version="1.4.3 (0d15f75042, 2025-12-25)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#ffffff"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="1"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="mm"
+     inkscape:zoom="0.50474476"
+     inkscape:cx="407.13647"
+     inkscape:cy="255.57472"
+     inkscape:window-width="1920"
+     inkscape:window-height="1053"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1">
+    <filter
+       style="color-interpolation-filters:sRGB"
+       id="filter93"
+       x="-0.23114107"
+       y="-0.35151794"
+       width="1.4622821"
+       height="1.7030359">
+      <feGaussianBlur
+         in="SourceGraphic"
+         stdDeviation="6"
+         result="blur"
+         id="feGaussianBlur92" />
+      <feDiffuseLighting
+         diffuseConstant="1"
+         surfaceScale="10"
+         lighting-color="#ffffff"
+         result="diffuse"
+         id="feDiffuseLighting92">
+        <feDistantLight
+           elevation="25"
+           azimuth="235"
+           id="feDistantLight92" />
+      </feDiffuseLighting>
+      <feComposite
+         in="diffuse"
+         in2="diffuse"
+         operator="arithmetic"
+         k1="1"
+         result="composite1"
+         id="feComposite92"
+         k2="0"
+         k3="0"
+         k4="0" />
+      <feComposite
+         in="composite1"
+         in2="SourceGraphic"
+         k1="0.603922"
+         operator="arithmetic"
+         k3="1"
+         result="fbSourceGraphic"
+         id="feComposite93"
+         k2="0"
+         k4="0" />
+      <feColorMatrix
+         result="fbSourceGraphicAlpha"
+         in="fbSourceGraphic"
+         values="0 0 0 -1 0 0 0 0 -1 0 0 0 0 -1 0 0 0 0 1 0"
+         id="feColorMatrix94" />
+      <feSpecularLighting
+         id="feSpecularLighting94"
+         in="fbSourceGraphicAlpha"
+         surfaceScale="1"
+         specularConstant="2"
+         specularExponent="18.5">
+        <feDistantLight
+           id="feDistantLight94"
+           elevation="30"
+           azimuth="225" />
+      </feSpecularLighting>
+      <feComposite
+         id="feComposite94"
+         result="result0"
+         operator="atop"
+         in2="fbSourceGraphic" />
+      <feMorphology
+         id="feMorphology94"
+         radius="2"
+         result="result1"
+         in="fbSourceGraphicAlpha"
+         operator="dilate" />
+      <feComposite
+         id="feComposite95"
+         in="result0"
+         in2="result1" />
+    </filter>
+  </defs>
+  <g
+     id="layer1"
+     transform="translate(-91.660216,-134.75173)">
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:90.311px;line-height:1;font-family:'Harlow Solid Italic';-inkscape-font-specification:'Harlow Solid Italic, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.529167px;writing-mode:lr-tb;direction:ltr;fill:#ffffff;fill-opacity:1;stroke-width:0.265;stroke-dasharray:none;filter:url(#filter93)"
+       x="141.49033"
+       y="225.60629"
+       id="text2"
+       transform="matrix(1.3909961,0,0,1.3909961,-91.937744,-71.558333)"><tspan
+         style="fill:#ffffff;fill-opacity:1;stroke-width:0.265;stroke-dasharray:none"
+         x="141.49033"
+         y="225.60629"
+         id="tspan93">Plus</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:90.311px;line-height:1;font-family:'Harlow Solid Italic';-inkscape-font-specification:'Harlow Solid Italic, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.529167px;writing-mode:lr-tb;direction:ltr;fill:#ffffff;fill-opacity:1;stroke-width:0.265;stroke-dasharray:none;filter:url(#filter93)"
+       x="108.06023"
+       y="197.80653"
+       id="text95"
+       transform="matrix(1.3909961,0,0,1.3909961,-91.937744,-71.558333)"><tspan
+         style="fill:#ffffff;fill-opacity:1;stroke-width:0.265;stroke-dasharray:none"
+         x="108.06023"
+         y="197.80653"
+         id="tspan95"> +</tspan><tspan
+         style="fill:#ffffff;fill-opacity:1;stroke-width:0.265;stroke-dasharray:none"
+         x="108.06023"
+         y="288.11752"
+         id="tspan110" /></text>
+  </g>
+</svg>
