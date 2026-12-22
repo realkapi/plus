@@ -6,7 +6,9 @@ Modified version of Plus so you can make your own forum and self-host it </h2>
 To run it you need python, pip, flask, flaskwtf, flasksocketio, user_agents, cryptography and some other stuff which I forgot after a year of development. </p>
 To start it in your terminal write </p>
 ``` python app.py ``` </p>
-<h4> Downloadable zips should contain those files: </h4>
+
+<h4> Downloadable zips should contain those files: </h4></p>
+
 - `app.py` - Plus launcher </p>
 - `routes.py` - List and functions of routes </p>
 - `database.py` - Config and functions for database </p>
