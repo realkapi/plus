@@ -12,7 +12,7 @@ To start it in your terminal write </p>
 - `app.py` - Plus launcher </p>
 - `routes.py` - List and functions of routes </p>
 - `database.py` - Config and functions for database </p>
-- `social.db` - Database itself </p>
+- `social.db` - Database itself (if doesn't exist, python will make a fresh empty one)</p>
 - `assets/` - Assets folder (style.css inside) </p>
 - `stuff/` - HTML files </p>
 - `uploads/` - Guess what could it be for </p>
