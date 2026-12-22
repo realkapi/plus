@@ -1,5 +1,5 @@
 ![](https://malinka.cockatoo-beaver.ts.net/assets/favicon.png) </p>
-<h2> +Plus </p>
+<h1> +Plus </h1>
 Modified version of Plus so you can make your own forum and self-host it </h2>
 
 
