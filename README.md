@@ -1,3 +1,15 @@
-![](https://malinka.cockatoo-beaver.ts.net/assets/favicon.png)
-+Plus </p>
-Never take no candy from the guy from behind the gas station!
+![](https://malinka.cockatoo-beaver.ts.net/assets/favicon.png) </p>
+<h2> +Plus </p>
+Modified version of Plus so you can make your own forum and self-host it </h2>
+
+
+To run it you need python, pip, flask, flaskwtf, flasksocketio, user_agents, cryptography and some other stuff which I forgot after a year of development. </p>
+To start it in your terminal write </p>
+``` python app.py ``` </p>
+`app.py` - Plus launcher </p>
+`routes.py` - List and functions of routes </p>
+`database.py` - Config and functions for database </p>
+`social.db` - Database itself </p>
+`assets/` - Assets folder (style.css inside) </p>
+`stuff/` - HTML files </p>
+`uploads/` - Guess what could it be for </p>
