@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card2">
+        <div class="centered-text">
+            <h1>Logowanie</h1>
+            👋 Witamy ponownie!
+        </div>
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h3> Nazwa użytkownika </p>
+        <input type="text" name="username" placeholder="Nazwa użytkownika" required>
+        Hasło </h3>
+        <input type="password" name="password" placeholder="Hasło" required>
+        <div class="no-comments-login" style="margin: 20px 0; text-align: center;">
+            <p style="margin-top: 10px;">Nie masz konta? <a href="/register">Zarejestruj się</a>. To tylko chwila!</p>
+        </div>
+        <div class="centered-text">
+            <button type="submit">Zaloguj się</button>
+        </div>
+    </form>
+
+</div>
+{% endblock %}

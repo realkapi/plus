@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<head>
+    <meta charset="UTF-8">
+    <title>Plus - About</title>
+    <style>
+        .wrapper {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			min-height: 90vh;        /* wysokość całego ekranu */
+		}
+
+		.centered-box {
+			padding: 2rem 3rem;
+			background: #fff;
+			border-radius: 8px;
+			box-shadow: 0 4px 12px rgba(0,0,0,.1);
+			font-family: system-ui, sans-serif;
+			font-size: 1.2rem;
+			color: #333;
+			text-align: center;
+		}
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="centered-box">
+		<img src="{{ url_for('static', filename='favicon.png') }}" alt="Plus">
+            <h1>Credits</h1>
+			<p>Twórca Plusa - <a href="{{ url_for('profile', username='Kapi') }}">Kapi</a></p>
+			<p>Host serwerów - <a href="{{ url_for('profile', username='Igi1') }}">Igi1</a></p>
+			<p>Główni testerzy:</p><p> Igi1, Dimebag, Xgamin'27, HejoGejo</p>
+			<p>Stworzone dzięki pomocy narzędzi 21 wieku ;)</p><p> 🞙 <a href="https://chatgpt.com">Chat GPT</a> 🞙 <a href="https://claude.ai">Claude</a> 🞙 <a href="https://grok.com">Grok</a> 🞙 </p>
+			<a href="{{ url_for('home') }}">← Powrót do Plusa</a>
+    </div>
+</div>
+
+</body>
+</html>
+{% endblock %}

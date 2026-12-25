@@ -1,0 +1,76 @@
+<!-- stuff/templates/post_template.html -->
+<div class="post">
+    <div class="post-header-flex">
+        <div class="post-user-info">
+            {% if post.avatar %}
+                <a href="/profile/{{ post.username }}" class="post-avatar-img-link">
+                    <img src="/uploads/{{ post.avatar }}" alt="Avatar" class="post-avatar-img-small">
+                </a>
+            {% else %}
+                <a href="/profile/{{ post.username }}" class="post-avatar">{{ post.username[0].upper() }}</a>
+            {% endif %}
+            <a href="/profile/{{ post.username }}" class="post-username">{{ post.username }}</a>
+            <span class="post-time">{{ post.created_at }}</span>
+        </div>
+
+        <div class="post-menu">
+            <button class="post-menu-btn" onclick="togglePostMenu(event, {{ post.id }})" aria-haspopup="true" aria-expanded="false">
+                <img src="{{ url_for('static', filename='settings1.png') }}" alt="⚙️" class="post-menu-icon">
+            </button>
+            <div class="post-menu-dropdown" id="post-menu-{{ post.id }}" aria-hidden="true">
+<!--                <button onclick="copyPostLink({{ post.id }}); closePostMenu({{ post.id }})" class="menu-item">
+                    🔗 Kopiuj link
+                </button> -->
+                <button onclick="sharePost({{ post.id }}, '{{ post.username|e }}', '{{ post.content|e|truncate(60) }}'); closePostMenu({{ post.id }})" class="menu-item">
+                    🔗 Udostępnij
+                </button>
+                {% if post.is_owner %}
+                <a href="/edit-post/{{ post.id }}" class="menu-item" onclick="closePostMenu({{ post.id }})">✏️ Edytuj</a>
+                <form method="POST" action="/post/delete/{{ post.id }}" style="margin: 0;" onsubmit="return confirm('Na pewno usunąć ten post?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="menu-item delete-btn" onclick="closePostMenu({{ post.id }})">🗑️ Usuń</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="post-content">{{ post.content | autolink | safe }}</div>
+
+    {% if post.media_file %}
+    <div class="post-media">
+        {% if post.media_type == 'image' %}
+            <img src="/uploads/{{ post.media_file }}" alt="Załączony obrazek" class="post-image">
+        {% elif post.media_type == 'video' %}
+            <video controls class="post-video"><source src="/uploads/{{ post.media_file }}"></video>
+        {% else %}
+            <a href="/uploads/{{ post.media_file }}" class="post-file" download>📄 {{ post.media_file }}</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="post-actions">
+        <!-- Reakcje + / - -->
+        <div class="reaction-pill" data-post-id="{{ post.id }}">
+            <button class="reaction-btn reaction-plus {% if post.user_reaction == 'plus' %}active{% endif %}" onclick="react({{ post.id }}, 'plus')">
+                <span class="reaction-icon">+</span>
+                <span class="reaction-count">{{ post.plus_count }}</span>
+            </button>
+            <button class="reaction-btn reaction-minus {% if post.user_reaction == 'minus' %}active{% endif %}" onclick="react({{ post.id }}, 'minus')">
+                <span class="reaction-icon">−</span>
+                <span class="reaction-count">{{ post.minus_count }}</span>
+            </button>
+        </div>
+
+        <!-- Komentarze + Oko (wspólny pill) -->
+        <div class="action-pill">
+            <button class="action-btn" onclick="window.location.href='/post/{{ post.id }}'">
+               🗨️ Komentarze: <span class="action-count">{{ post.comment_count|default(0) }}</span>
+            </button>
+
+<!--            <button class="action-btn" onclick="window.location.href='/post/reactions/{{ post.id }}'">
+                🔥 <span class="action-count">{{ post.total_reactions|default(0) }}</span>
+            </button> -->
+        </div>
+    </div>
+</div>

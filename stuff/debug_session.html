@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 600px; margin: 40px auto; font-family: monospace;">
+    <h1>🔍 Debug: Twoja sesja</h1>
+    <p style="color: #888; font-size: 0.9em;">
+        Widoczne tylko dla Ciebie — dane pochodzą z Twojej przeglądarki i ciasteczka sesji.
+    </p>
+
+    <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+        {% for key, value in session_data.items() %}
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 8px;"><strong>{{ key }}</strong></td>
+            <td style="padding: 8px;">
+                {% if key == 'ip' %}
+                    <span id="ip-hidden">••••••••</span>
+                    <span id="ip-value" style="display:none;">{{ value }}</span>
+                    <button onclick="toggleIp()" style="margin-left:10px; font-size:0.8em;">pokaż</button>
+                {% else %}
+                    {{ value }}
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<script>
+function toggleIp() {
+    const hidden = document.getElementById('ip-hidden');
+    const value = document.getElementById('ip-value');
+    const btn = event.target;
+    if (value.style.display === 'none') {
+        hidden.style.display = 'none';
+        value.style.display = 'inline';
+        btn.textContent = 'ukryj';
+    } else {
+        hidden.style.display = 'inline';
+        value.style.display = 'none';
+        btn.textContent = 'pokaż';
+    }
+}
+</script>
+{% endblock %}

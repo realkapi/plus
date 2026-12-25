@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+<title="+Mail!"></title>
+<div class="card">
+    <h2>Wiadomości</h2>
+    <ul class="user-list">
+        {% for user in users %}
+            <li>
+                <a href="{{ url_for('chat', receiver_id=user['id']) }}">
+                    {{ user['username'] }}
+                </a>
+            </li>
+        {% else %}
+            <p>Nie ma innych użytkowników.</p>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

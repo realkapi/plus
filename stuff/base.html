@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plus</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="navbar">
+        <div class="container">
+            <div class="navbar-left">
+                <a href="/">
+                    <img src="{{ url_for('static', filename='navicon.png') }}" height="50" width="100" alt="Navigation icon" class="logo-full">
+                    <img src="{{ url_for('static', filename='navicon-compact.png') }}" alt="Navigation icon" class="logo-compact" height="50" width="50">
+                </a>
+                <form action="/search" method="GET" class="search-form">
+                    <button type="submit" class="search-button">
+                        <img src="{{ url_for('static', filename='search.png') }}" alt="Szukaj" class="search-icon" height="16" width="16">
+                    </button>
+                    <input type="text" name="q" placeholder="Szukaj" class="search-input" required>
+                </form>
+            </div>
+
+            <div class="navbar-links">
+                {% if session.get('user_id') %}
+                    <a href="/messages" class="nav-icon-link" title="Wiadomości">
+                        <img src="{{ url_for('static', filename='mail.png') }}" alt="Wiadomości" class="nav-icon">
+                        <span class="nav-text">Wiadomości</span>
+                    </a>
+                    <a href="/profile/{{ session.username }}" class="nav-icon-link" title="Profil">
+                        <img src="{{ url_for('static', filename='buddy.png') }}" alt="Profil" class="nav-icon">
+                        <span class="nav-text">Witaj, {{ session.username }}!</span>
+                    </a>
+
+                    <div class="navbar-settings-corner-wrapper">
+                        <button class="nav-icon-link settings-menu-btn" id="settings-menu-btn" title="Menu" type="button">
+                            <img src="{{ url_for('static', filename='settings.png') }}" alt="Menu" class="settings-trigger-icon">
+                        </button>
+                        <div class="post-menu-dropdown" id="settings-dropdown">
+                            <a href="/settings" class="menu-item">⚙️ Ustawienia</a>
+                            <a href="/logout" class="menu-item delete-btn">🚪 Wyloguj</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="/login" class="nav-icon-link nav-text-always" title="Zaloguj"><span class="nav-text">Zaloguj</span></a>
+                    <a href="/register" class="nav-icon-link nav-text-always" title="Zarejestruj"><span class="nav-text">Zarejestruj</span></a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="success">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+
+    <script>
+    if (localStorage.getItem('theme') === 'dark') {
+        document.body.classList.add('dark-mode');
+    }
+    if (localStorage.getItem('highContrast') === 'true') {
+        document.body.classList.add('high-contrast');
+    }
+    const fontSize = localStorage.getItem('fontSize') || 'normal';
+    document.body.classList.add('font-' + fontSize);
+    </script>
+
+    <script>
+    const settingsBtn = document.getElementById('settings-menu-btn');
+    const settingsDropdown = document.getElementById('settings-dropdown');
+
+    if (settingsBtn && settingsDropdown) {
+        settingsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            settingsDropdown.classList.toggle('active');
+        });
+
+        document.addEventListener('click', () => {
+            settingsDropdown.classList.remove('active');
+        });
+    }
+    </script>
+</body>
+</html>

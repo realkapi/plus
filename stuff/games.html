@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h2>Biblioteka gier</h2>
+        <p>Gry stworzone w czystym HTML/CSS/JS przez społeczność Plusa i przyjaciół. Działa od razu w przeglądarce – bez instalacji!</p>
+        <p class="games-subtitle">Dostępne gry: {{ games|length }}</p>
+    </div>
+
+    <div class="games-grid">
+        {% for game in games %}
+        <div class="game-card">
+            <a href="/games/{{ game.slug }}.html" class="game-link">
+                <div class="game-thumbnail">
+                    <img src="{{ url_for('static', filename=game.thumbnail) }}" alt="{{ game.title }}" class="game-thumb-img">
+                </div>
+                <div class="game-info">
+                    <h3>{{ game.title }}</h3>
+                    <p class="game-desc">{{ game.description }}</p>
+                    <p class="game-author">Autor: {{ game.author }}</p>
+                </div>
+            </a>
+            <a href="/games/{{ game.slug }}.html" class="game-play-btn">Graj teraz →</a>
+        </div>
+        {% endfor %}
+
+        <!-- Placeholder – zachęta do dodawania gier -->
+        <div class="game-card placeholder">
+            <div class="game-thumbnail">
+                <img src="{{ url_for('static', filename='add.png') }}" alt="Dodaj grę" class="placeholder-icon">
+            </div>
+            <div class="game-info">
+                <h3>Twoja gra tutaj?</h3>
+                <p class="game-desc">Stwórz prostą grę w HTML/JS i dodaj do biblioteki Plusa!</p>
+                <p class="game-author">Kontakt: Kapi</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 40px; text-align: center;">
+        <p>Masz pomysł na grę? Napisz do <strong>Kapi</strong> na Plusie!</p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<head>
+    <meta charset="UTF-8">
+    <title>Plus - About</title>
+    <style>
+        .wrapper {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			min-height: 90vh;        /* wysokość całego ekranu */
+		}
+
+		.centered-box {
+			padding: 2rem 3rem;
+			background: #fff;
+			border-radius: 8px;
+			box-shadow: 0 4px 12px rgba(0,0,0,.1);
+			font-family: system-ui, sans-serif;
+			font-size: 1.2rem;
+			color: #333;
+			text-align: center;
+		}
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="centered-box">
+		<img src="{{ url_for('static', filename='O.png') }}" alt=":O">
+        <!-- <h1>Rascal detected!</h1>
+		You are a true rascal aren't you? There is no way that you managed to find this secret all by yourself... Or is it? Anyway have a great day!<p> --!>
+		<h1>Wykryto kreta!</h1>
+		Niezły z Ciebie kret, co nie? Nie obraź się, ale wątpie, że udało Ci się zajść tu samemu... No cóż... Nic nie poradzę... Miłego dnia życzę! I PAMIĘTAJ! Uśmiechnij się :)
+		<h4>- Kapi</h4>
+    </div>
+</div>
+
+</body>
+</html>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Edytuj profil</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <!-- Zdjęcie profilowe -->
+        <div class="profile-edit-section">
+            <h3>Zdjęcie profilowe</h3>
+            {% if user_data.avatar %}
+                <img src="/uploads/{{ user_data.avatar }}" alt="Obecny avatar" class="current-avatar">
+            {% else %}
+                <div class="no-avatar">Brak zdjęcia profilowego</div>
+            {% endif %}
+            <input type="file" name="avatar" accept="image/*">
+        </div>
+
+        <!-- Baner profilu -->
+        <div class="profile-edit-section">
+            <h3>Baner profilu</h3>
+            {% if user_data.banner %}
+                <div class="banner-preview-container">
+                    <img src="/uploads/{{ user_data.banner }}" alt="Obecny baner" class="current-banner" id="banner-preview">
+                </div>
+            {% else %}
+                <div class="no-banner">Brak banera</div>
+            {% endif %}
+            <input type="file" name="banner" accept="image/*,.gif" id="banner-input">
+
+            <div class="banner-style-selector">
+                <h4>Styl wyświetlania banera:</h4>
+                <div class="banner-options">
+                    <!-- Rozciągnięcie (cover) -->
+                    <label class="banner-option">
+                        <input type="radio" name="banner_style" value="cover"
+                               {% if not user_data.banner_style or user_data.banner_style == 'cover' %}checked{% endif %}
+                               onchange="updateBannerPreview('cover')">
+                        <div class="option-preview">
+                            <div class="preview-box" style="background: linear-gradient(45deg, #ff5733 25%, #ff8a65 25%, #ff8a65 50%, #ff5733 50%, #ff5733 75%, #ff8a65 75%); background-size: 20px 20px;"></div>
+                            <span>Rozciągnięcie</span>
+                            <small>Wypełnia całą przestrzeń</small>
+                        </div>
+                    </label>
+                    <!-- Wyśrodkowanie (contain) -->
+                    <label class="banner-option">
+                        <input type="radio" name="banner_style" value="contain"
+                               {% if user_data.banner_style == 'contain' %}checked{% endif %}
+                               onchange="updateBannerPreview('contain')">
+                        <div class="option-preview">
+                            <div class="preview-box" style="background: #f0f2f5; border: 2px dashed #ff5733;"></div>
+                            <span>Wyśrodkowanie</span>
+                            <small>Cały obrazek widoczny</small>
+                        </div>
+                    </label>
+                    <!-- Kafelki (repeat) -->
+                    <label class="banner-option">
+                        <input type="radio" name="banner_style" value="repeat"
+                               {% if user_data.banner_style == 'repeat' %}checked{% endif %}
+                               onchange="updateBannerPreview('repeat')">
+                        <div class="option-preview">
+                            <div class="preview-box" style="background-image: repeating-linear-gradient(45deg, #ff5733, #ff5733 10px, #ff8a65 10px, #ff8a65 20px);"></div>
+                            <span>Kafelki</span>
+                            <small>Wzór powtarzany</small>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tło profilu (pełnoekranowe) – identyczne opcje jak baner -->
+        <div class="profile-edit-section">
+            <h3>Tło profilu (pełnoekranowe)</h3>
+            {% if user_data.profile_background %}
+                <div class="banner-preview-container">
+                    <img src="/uploads/{{ user_data.profile_background }}" alt="Obecne tło" class="current-banner" id="background-preview">
+                </div>
+            {% else %}
+                <div class="no-banner">Brak tła profilu</div>
+            {% endif %}
+            <input type="file" name="background" accept="image/*" id="background-input">
+
+            <div class="banner-style-selector">
+                <h4>Styl wyświetlania tła profilu:</h4>
+                <div class="banner-options">
+                    <!-- Rozciągnięcie (cover) -->
+                    <label class="banner-option">
+                        <input type="radio" name="background_style" value="cover"
+                               {% if not user_data.background_style or user_data.background_style == 'cover' %}checked{% endif %}
+                               onchange="updateBackgroundPreview('cover')">
+                        <div class="option-preview">
+                            <div class="preview-box" style="background: linear-gradient(45deg, #ff5733 25%, #ff8a65 25%, #ff8a65 50%, #ff5733 50%, #ff5733 75%, #ff8a65 75%); background-size: 20px 20px;"></div>
+                            <span>Rozciągnięcie</span>
+                            <small>Wypełnia całą przestrzeń</small>
+                        </div>
+                    </label>
+                    <!-- Wyśrodkowanie (contain) -->
+                    <label class="banner-option">
+                        <input type="radio" name="background_style" value="contain"
+                               {% if user_data.background_style == 'contain' %}checked{% endif %}
+                               onchange="updateBackgroundPreview('contain')">
+                        <div class="option-preview">
+                            <div class="preview-box" style="background: #f0f2f5; border: 2px dashed #ff5733;"></div>
+                            <span>Wyśrodkowanie</span>
+                            <small>Cały obrazek widoczny</small>
+                        </div>
+                    </label>
+                    <!-- Kafelki (repeat) -->
+                    <label class="banner-option">
+                        <input type="radio" name="background_style" value="repeat"
+                               {% if user_data.background_style == 'repeat' %}checked{% endif %}
+                               onchange="updateBackgroundPreview('repeat')">
+                        <div class="option-preview">
+                            <div class="preview-box" style="background-image: repeating-linear-gradient(45deg, #ff5733, #ff5733 10px, #ff8a65 10px, #ff8a65 20px);"></div>
+                            <span>Kafelki</span>
+                            <small>Wzór powtarzany</small>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Opis (bio) -->
+        <div class="profile-edit-section">
+            <h3>Opis</h3>
+            <textarea name="bio" placeholder="Napisz coś o sobie..." rows="4">
+                {{ user_data.bio }}
+            </textarea>
+        </div>
+
+        <button type="submit">Zapisz zmiany</button>
+        <a href="/profile/{{ session.get('username') }}" class="btn-cancel">Anuluj</a>
+    </form>
+</div>
+
+<script>
+function updateBannerPreview(style) {
+    const preview = document.getElementById('banner-preview');
+    if (preview) {
+        preview.className = 'current-banner banner-style-' + style;
+    }
+}
+
+function updateBackgroundPreview(style) {
+    const preview = document.getElementById('background-preview');
+    if (preview) {
+        preview.className = 'current-banner banner-style-' + style;
+    }
+}
+
+{% if user_data.banner_style %}
+    updateBannerPreview('{{ user_data.banner_style }}');
+{% endif %}
+
+{% if user_data.background_style %}
+    updateBackgroundPreview('{{ user_data.background_style }}');
+{% else %}
+    updateBackgroundPreview('cover');
+{% endif %}
+</script>
+{% endblock %}

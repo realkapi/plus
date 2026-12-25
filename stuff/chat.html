@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card chat-container">
+    <h2>Konwersacja z {{ receiver_name }}</h2>
+
+    <div id="chat-messages">
+        {% for msg in messages %}
+        <div class="message {% if msg.sender == session.username %}message-own{% else %}message-other{% endif %}">
+            <div class="message-header">
+                <a href="{{ url_for('profile', username=msg.sender) }}" class="avatar-link">
+                    {% if msg.avatar %}
+                        <img src="{{ url_for('uploaded_file', filename=msg.avatar) }}"
+                             alt="{{ msg.sender }}"
+                             class="avatar-small">
+                    {% else %}
+                        <span class="avatar-placeholder">{{ msg.sender[0].upper() }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('profile', username=msg.sender) }}"
+                   class="username">
+                    {{ msg.sender }}
+                </a>
+                <span class="timestamp">{{ msg.created_at }}</span>
+            </div>
+
+            <!-- ZMIANA TUTAJ – używamy filtra autolink -->
+            <div class="message-content">
+                {{ msg.content | autolink }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <form id="message-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <textarea id="message-input"
+                name="content"
+                placeholder="Napisz wiadomość..."
+                rows="1"
+                required
+                oninput="this.style.height = 'auto'; this.style.height = (this.scrollHeight) + 'px'"></textarea>
+        <button type="submit" title="Wyślij">
+            <img src="/assets/send.png" alt="Wyślij" width="24" height="24">
+        </button>
+    </form>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.js"></script>
+<script>
+    const socket = io();
+    const room = '{{ room }}';
+    const messagesDiv = document.getElementById('chat-messages');
+
+    // dołączenie do pokoju
+    socket.emit('join_chat', { room: room });
+
+    // nowa wiadomość od serwera
+    socket.on('new_message', (data) => {
+        const isOwn = data.sender === '{{ session.username }}';
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${isOwn ? 'message-own' : 'message-other'}`;
+
+        messageDiv.innerHTML = `
+            <div class="message-header">
+                <a href="/profile/${data.sender}" class="avatar-link">
+                    <span class="avatar-placeholder">${data.sender[0].toUpperCase()}</span>
+                </a>
+                <a href="/profile/${data.sender}" class="username">${data.sender}</a>
+                <span class="timestamp">${data.timestamp}</span>
+            </div>
+            <!-- Nowe wiadomości z socket też przez autolink -->
+            <div class="message-content">${data.content | autolink | safe}</div>
+        `;
+        messagesDiv.appendChild(messageDiv);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    });
+
+    // wysyłanie wiadomości
+    document.getElementById('message-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('message-input');
+        const content = input.value.trim();
+        if (content) {
+            socket.emit('send_message', { room: room, content: content });
+            input.value = '';
+        }
+    });
+
+    // scroll na dół po załadowaniu strony
+    window.addEventListener('load', () => {
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    });
+
+    // wyjście z pokoju przy zamykaniu karty
+    window.onbeforeunload = () => {
+        socket.emit('leave_chat', { room: room });
+    };
+</script>
+
+<script>
+// auto-resize textarea
+const textarea = document.getElementById('message-input');
+textarea.addEventListener('input', () => {
+    textarea.style.height = 'auto';
+    textarea.style.height = (textarea.scrollHeight) + 'px';
+});
+
+// Enter = wyślij (bez Shift)
+textarea.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById('message-form').dispatchEvent(new Event('submit'));
+    }
+});
+</script>
+{% endblock %}

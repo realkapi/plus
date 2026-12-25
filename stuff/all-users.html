@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h2>
+            {% if mode == 'admin' %}
+                Wszyscy użytkownicy (admin)
+            {% else %}
+                Wiadomości
+            {% endif %}
+        </h2>
+
+        {% if mode == 'admin' %}
+        <div style="font-size: 0.95em;">
+            Sortuj:
+            <a href="{{ url_for('admin_all_users', sort='username') }}"
+               style="{% if current_sort == 'username' %}font-weight:bold; color:#ff5733;{% else %}color:#aaa;{% endif %}">
+                po nazwie
+            </a>
+             |
+            <a href="{{ url_for('admin_all_users', sort='id') }}"
+               style="{% if current_sort == 'id' %}font-weight:bold; color:#ff5733;{% else %}color:#aaa;{% endif %}">
+                po ID
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <ul class="user-list">
+        {% for user in users %}
+        <li class="user-item">
+            {% if mode == 'admin' %}
+                <a href="{{ url_for('profile', username=user.username) }}">
+                    {{ user.username }} <span style="color:#777; font-size:0.9em;">(ID: {{ user.id }})</span>
+                </a>
+            {% else %}
+                <a href="{{ url_for('chat', receiver_id=user.id) }}">
+                    {{ user.username }}
+                </a>
+            {% endif %}
+        </li>
+        {% else %}
+            <p>Brak użytkowników.</p>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

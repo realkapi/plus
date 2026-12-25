@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card2">
+    <h1>🔍 Debug: {{ title }}</h1>
+    <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+        {% for key, value in data.items() %}
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 8px;"><strong>{{ key }}</strong></td>
+            <td style="padding: 8px;">{{ value }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <a href="/debug"><button style="margin-top: 20px;">← Wróć do menu</button></a>
+</div>
+{% endblock %}

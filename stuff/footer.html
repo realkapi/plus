@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plus</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="navbar">
+        <div class="container">
+            <div class="navbar-left">
+                <a href="/"><img src="{{ url_for('static', filename='navicon.png') }}" height="50" width="100" alt="Navigation icon"></a>
+                <form action="/search" method="GET" class="search-form">
+                    <button type="submit" class="search-button">
+                        <img src="{{ url_for('static', filename='search.png') }}" alt="Szukaj" class="search-icon" height="16" width="16">
+                    </button>
+                    <input type="text" name="q" placeholder="Szukaj" class="search-input" required>
+                </form>
+            </div>
+            <div class="navbar-links {% if session.mobile_nav %}icons-only{% endif %}">
+                {% if session.get('user_id') %}
+                    {% if session.mobile_nav %}
+                        <a href="/profile/{{ session.username }}" title="Profil" class="nav-icon-link">
+                            <img src="{{ url_for('static', filename='assets/buddy.png') }}" alt="Profil" class="nav-icon">
+                        </a>
+                        <a href="/messages" title="Wiadomości" class="nav-icon-link">
+                            <img src="{{ url_for('static', filename='assets/mail.png') }}" alt="Wiadomości" class="nav-icon">
+                        </a>
+                        <a href="/logout" title="Wyloguj" class="nav-icon-link">
+                            <img src="{{ url_for('static', filename='assets/logout.png') }}" alt="Wyloguj" class="nav-icon">
+                        </a>
+                    {% else %}
+                        <a href="/profile/{{ session.username }}" class="navbar-profile-link">Witaj, {{ session.username }}!</a>
+                        <a href="/messages">Wiadomości</a>
+                        <a href="/logout">Wyloguj</a>
+                    {% endif %}
+                {% else %}
+                    <a href="/login">Zaloguj</a>
+                    <a href="/register">Zarejestruj</a>
+                {% endif %}
+            </div>
+        </div>
+        {% if session.get('user_id') %}
+        <a href="/settings" class="navbar-settings-corner" title="Ustawienia">
+            <img src="{{ url_for('static', filename='settings.png') }}" alt="Ustawienia" class="settings-icon">
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="container">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="success">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="/about">O nas</a>
+                <a href="/credits">Twórcy</a>
+                <a href="/messages">Wiadomości</a>
+                {% if session.get('user_id') and session.get('is_admin') %}
+                    <a href="/admin">Panel admina</a>
+                {% endif %}
+            </div>
+            <div class="footer-copy">© 2025 Plus</div>
+        </div>
+    </footer>
+
+    <script>
+    if (localStorage.getItem('theme') === 'dark') {
+        document.body.classList.add('dark-mode');
+    }
+    if (localStorage.getItem('highContrast') === 'true') {
+        document.body.classList.add('high-contrast');
+    }
+    const fontSize = localStorage.getItem('fontSize') || 'normal';
+    document.body.classList.add('font-' + fontSize);
+    </script>
+</body>
+</html>

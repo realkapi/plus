@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card2">
+      <h1>Debug menu</h1>
+      <a href="/s"><button>Go to 404</button></a>
+      <a href="/debug/session"><button>Session info</button></a>
+      <a href="/debug/env"><button>Środowisko</button></a>
+      <a href="/debug/stats"><button>Statystyki bazy</button></a>
+      <a href="/debug/requests"><button>Ostatnie requesty</button></a>
+      <a href="/debug/headers"><button>Nagłówki requestu</button></a>
+      <a href="/debug/login-logs"><button>Historia logowań</button></a>
+      <a href="/debug/crypto-test"><button>Test szyfrowania</button></a>
+</div>
+{% endblock %}

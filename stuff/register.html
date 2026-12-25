@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card2">
+        <div class="centered-text">
+            <h1>Rejestracja</h1>
+            👋 Witamy w Plusie! :D
+        </div>
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h3> Nazwa użytkownika </p>
+        <input type="text" name="username" placeholder="Nazwa użytkownika" required>
+        Hasło </p>
+        <input type="password" name="password" placeholder="Hasło" required>
+        Powtórz hasło </h3>
+        <input type="password" name="password2" placeholder="Powtórz hasło" required>
+        <div class="no-comments-login" style="margin: 20px 0; text-align: center;">
+            <p>Masz już konto? <a href="/login">Zaloguj się</a></p>
+        </div>
+        <div class="centered-text">
+            👉 <button type="submit">Zarejestruj się</button> 👈
+        </div>
+    </form>
+</div>
+<div class="centered-text">
+    <img src="{{ url_for('static', filename='postcard.png') }}"; width=800px auto;  height=auto></p>
+    <h1> Zapraszamy! </h1>
+</div>
+{% endblock %}

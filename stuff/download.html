@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card2">
+
+        <div class="centered-text">
+            <h1>Pobierz</h1>
+            Dostępne wydania</p>
+            <p></p>
+            <h1> Urządzenia Mobilne </h1>
+            <p><a href="/download/android"></p><img src="{{ url_for('static', filename='android.png') }}"; width=auto;  height="125px"><p><button>Android</button></p></a>
+            <p><a href="/download/ios"></p><img src="{{ url_for('static', filename='apple.png') }}"; width=auto;  height="125px"><p><button>iOS</button></p></a>
+            <h1>Komputery</h1>
+            <p><a href="/download/windows"></p><img src="{{ url_for('static', filename='windows.png') }}"; width=auto;  height="125px"><p><button>Windows</button></p></a>
+            <p><a href="/download/linux"></p><img src="{{ url_for('static', filename='linux.png') }}"; width=auto;  height="125px"><p><button>Linux</button></p></a>
+            <p><a href="/download/mac"></p><img src="{{ url_for('static', filename='apple.png') }}"; width=auto;  height="125px"><p><button>MacOS</button></p></a>
+        </div>
+
+</div>
+{% endblock %}

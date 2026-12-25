@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if user.profile_background %}
+<div class="profile-background banner-style-cover" style="background-image: url('/uploads/{{ user.profile_background }}');"></div>
+{% endif %}
+
+{% if user.banner %}
+<div class="profile-banner banner-style-{{ user.banner_style if user.banner_style else 'cover' }}" style="background-image: url('/uploads/{{ user.banner }}');"></div>
+{% endif %}
+
+<div class="card">
+    <div class="profile-header">
+        {% if user.avatar %}
+            <img src="/uploads/{{ user.avatar }}" alt="Avatar" class="profile-avatar-img">
+        {% else %}
+            <div class="profile-avatar">{{ user.username[0].upper() }}</div>
+        {% endif %}
+        <div class="profile-info">
+            <h2>{{ user.username }}</h2><h4>@{{ user.username }}#{{ user.id }}</h4>
+            {% if user.bio %}
+                <p class="profile-bio">{{ user.bio }}</p>
+            {% endif %}
+            <p class="profile-stats">Dołączył: {{ user.created_at[:10] }} | Postów: {{ post_count }}</p>
+            {% if session.get('user_id') and session.get('username') == user.username %}
+                <a href="/settings/edit-profile" class="btn-message">Edytuj profil</a>
+            {% elif session.get('user_id') %}
+                <a href="/messages/{{ user.id }}" class="btn-message">Wyślij wiadomość</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Posty użytkownika {{ user.username }}</h2>
+
+    <div id="posts-container">
+        {% if posts %}
+            {% for post in posts %}
+                {% include 'post_template.html' with context %}
+            {% endfor %}
+        {% else %}
+            <p>Użytkownik nie ma jeszcze żadnych postów.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div id="load-more-wrapper" style="text-align: center; margin: 30px 0 50px;">
+    {% if posts|length == 15 %}
+    <button id="load-more-btn" class="btn-secondary" style="padding: 12px 40px; font-size: 16px;">
+        Załaduj więcej postów ↓
+    </button>
+    {% endif %}
+</div>
+
+<script>
+// ====================== MENU ZĘBATKA ======================
+function togglePostMenu(event, postId) {
+    event.stopImmediatePropagation();
+
+    const menu = document.getElementById(`post-menu-${postId}`);
+    if (!menu) return;
+
+    if (menu.classList.contains('active')) {
+        menu.classList.remove('active');
+        return;
+    }
+
+    document.querySelectorAll('.post-menu-dropdown.active').forEach(m => {
+        m.classList.remove('active');
+    });
+
+    menu.classList.add('active');
+}
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.post-menu')) {
+        document.querySelectorAll('.post-menu-dropdown.active').forEach(menu => {
+            menu.classList.remove('active');
+        });
+    }
+});
+
+function closePostMenu(postId) {
+    const menu = document.getElementById(`post-menu-${postId}`);
+    if (menu) menu.classList.remove('active');
+}
+
+// ====================== POZOSTAŁE FUNKCJE ======================
+function copyPostLink(postId) {
+    const postUrl = `${window.location.origin}/post/${postId}`;
+    navigator.clipboard.writeText(postUrl).then(() => alert('Link skopiowany!'));
+}
+
+function sharePost(postId, username, content) {
+    const postUrl = `${window.location.origin}/post/${postId}`;
+    if (navigator.share) {
+        navigator.share({title: `Post od ${username}`, text: content, url: postUrl});
+    } else {
+        navigator.clipboard.writeText(postUrl).then(() => alert('Link skopiowany!'));
+    }
+}
+
+async function react(postId, reactionType) {
+    const res = await fetch(`/react/${postId}/${reactionType}`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': '{{ csrf_token() }}' }
+    });
+    const data = await res.json();
+    const pill = document.querySelector(`[data-post-id="${postId}"]`);
+    if (pill) {
+        pill.querySelector('.reaction-plus .reaction-count').textContent = data.plus_count;
+        pill.querySelector('.reaction-minus .reaction-count').textContent = data.minus_count;
+        pill.querySelector('.reaction-plus').classList.toggle('active', data.user_reaction === 'plus');
+        pill.querySelector('.reaction-minus').classList.toggle('active', data.user_reaction === 'minus');
+    }
+}
+
+// ====================== LOAD MORE (posty tego profilu) ======================
+let currentOffset = {{ posts|length }};
+let isLoading = false;
+const profileUsername = "{{ user.username }}";
+
+const loadMoreBtn = document.getElementById('load-more-btn');
+
+if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', function() {
+        if (isLoading) return;
+        isLoading = true;
+
+        const btn = this;
+        const originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Ładowanie...";
+
+        fetch(`/profile/${profileUsername}/load-more-posts?offset=${currentOffset}`)
+            .then(res => res.ok ? res.json() : Promise.reject())
+            .then(data => {
+                const container = document.getElementById('posts-container');
+
+                data.posts.forEach(post => {
+                    const isOwner = post.is_owner;
+
+                    const postHTML = `
+                    <div class="post">
+                        <div class="post-header-flex">
+                            <div class="post-user-info">
+                                ${post.avatar ?
+                                    `<a href="/profile/${post.username}" class="post-avatar-img-link"><img src="/uploads/${post.avatar}" class="post-avatar-img-small"></a>` :
+                                    `<a href="/profile/${post.username}" class="post-avatar">${post.username[0].toUpperCase()}</a>`}
+                                <a href="/profile/${post.username}" class="post-username">${post.username}</a>
+                                <span class="post-time">${post.created_at}</span>
+                            </div>
+
+                            <div class="post-menu">
+                                <button class="post-menu-btn" onclick="togglePostMenu(event, ${post.id})">
+                                    <img src="{{ url_for('static', filename='settings1.png') }}" alt="⚙️" class="post-menu-icon">
+                                </button>
+                                <div class="post-menu-dropdown" id="post-menu-${post.id}">
+                                    <button onclick="sharePost(${post.id}, '${post.username}', '${(post.content || '').replace(/'/g, "\\'").substring(0,60)}'); closePostMenu(${post.id})" class="menu-item">📎 Udostępnij</button>
+
+                                    ${isOwner ? `
+                                    <a href="/edit-post/${post.id}" class="menu-item" onclick="closePostMenu(${post.id})">✏️ Edytuj</a>
+                                    <form method="POST" action="/post/delete/${post.id}" style="margin:0;" onsubmit="return confirm('Na pewno usunąć ten post?')">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="menu-item delete-btn" onclick="closePostMenu(${post.id})">🗑️ Usuń</button>
+                                    </form>` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="post-content">${post.content}</div>
+
+                        ${post.media_file ? `
+                        <div class="post-media">
+                            ${post.media_type === 'image' ? `<img src="/uploads/${post.media_file}" class="post-image">` :
+                              post.media_type === 'video' ? `<video controls class="post-video"><source src="/uploads/${post.media_file}"></video>` :
+                              `<a href="/uploads/${post.media_file}" class="post-file" download>📄 ${post.media_file}</a>`}
+                        </div>` : ''}
+
+                        <div class="post-actions">
+                            <div class="reaction-pill" data-post-id="${post.id}">
+                                <button class="reaction-btn reaction-plus ${post.user_reaction === 'plus' ? 'active' : ''}" onclick="react(${post.id}, 'plus')">
+                                    <span class="reaction-icon">+</span><span class="reaction-count">${post.plus_count}</span>
+                                </button>
+                                <button class="reaction-btn reaction-minus ${post.user_reaction === 'minus' ? 'active' : ''}" onclick="react(${post.id}, 'minus')">
+                                    <span class="reaction-icon">−</span><span class="reaction-count">${post.minus_count}</span>
+                                </button>
+                            </div>
+                            <div class="action-pill">
+                                <button class="action-btn" onclick="window.location.href='/post/${post.id}'">
+                                    🗨️ Komentarze: <span class="action-count">${post.comment_count ?? 0}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+
+                    container.insertAdjacentHTML('beforeend', postHTML);
+                });
+
+                currentOffset += data.posts.length;
+
+                if (!data.has_more) {
+                    document.getElementById('load-more-wrapper').innerHTML = '<p style="color:#888; margin:30px 0;">Koniec postów</p>';
+                } else {
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                }
+            })
+            .catch(() => {
+                btn.textContent = "Błąd – spróbuj ponownie";
+                setTimeout(() => { btn.disabled = false; btn.textContent = originalText; }, 2500);
+            })
+            .finally(() => isLoading = false);
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Reakcje na post</h2>
+    
+    {% if plus_users %}
+        <div class="reactions-section">
+            <h3 style="color: #ff5733; display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 24px;">+</span> Plusy ({{ plus_users|length }})
+            </h3>
+            <div class="reactions-list">
+                {% for user in plus_users %}
+                    <div class="reaction-user-item">
+                        {% if user[1] %}
+                            <a href="/profile/{{ user[0] }}">
+                                <img src="/uploads/{{ user[1] }}" alt="{{ user[0] }}" class="reaction-user-avatar">
+                            </a>
+                        {% else %}
+                            <a href="/profile/{{ user[0] }}" class="post-avatar">{{ user[0][0].upper() }}</a>
+                        {% endif %}
+                        <a href="/profile/{{ user[0] }}" class="reaction-username">{{ user[0] }}</a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+    
+    {% if minus_users %}
+        <div class="reactions-section">
+            <h3 style="color: #166fe5; display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 24px;">−</span> Minusy ({{ minus_users|length }})
+            </h3>
+            <div class="reactions-list">
+                {% for user in minus_users %}
+                    <div class="reaction-user-item">
+                        {% if user[1] %}
+                            <a href="/profile/{{ user[0] }}">
+                                <img src="/uploads/{{ user[1] }}" alt="{{ user[0] }}" class="reaction-user-avatar">
+                            </a>
+                        {% else %}
+                            <a href="/profile/{{ user[0] }}" class="post-avatar">{{ user[0][0].upper() }}</a>
+                        {% endif %}
+                        <a href="/profile/{{ user[0] }}" class="reaction-username">{{ user[0] }}</a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+    
+    {% if not plus_users and not minus_users %}
+        <p>Ten post nie ma jeszcze żadnych reakcji.</p>
+    {% endif %}
+    
+    <a href="javascript:history.back()" class="btn-cancel" style="margin-top: 20px;">← Wróć</a>
+</div>
+{% endblock %}

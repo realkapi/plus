@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Wyniki wyszukiwania dla: "{{ query }}"</h2>
+
+    {% if users %}
+        <h3>Użytkownicy ({{ users|length }})</h3>
+        <ul class="user-list">
+            {% for user in users %}
+                <li>
+                    <div class="search-user-item">
+                        {% if user.avatar %}
+                            <img src="/uploads/{{ user.avatar }}" class="post-avatar-img-small">
+                        {% else %}
+                            <a href="/profile/{{ user.username }}" class="post-avatar">{{ user.username[0].upper() }}</a>
+                        {% endif %}
+                        <a href="/profile/{{ user.username }}">{{ user.username }}</a>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if posts %}
+        <h3>Posty ({{ posts|length }})</h3>
+        <div id="posts-container">
+            {% for post in posts %}
+                {% include 'post_template.html' with context %}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if not users and not posts %}
+        <p>Nie znaleziono wyników dla "{{ query }}"</p>
+    {% endif %}
+</div>
+
+<script>
+function togglePostMenu(event, postId) {
+    event.stopImmediatePropagation();
+    const menu = document.getElementById(`post-menu-${postId}`);
+    if (!menu) return;
+    if (menu.classList.contains('active')) {
+        menu.classList.remove('active');
+        return;
+    }
+    document.querySelectorAll('.post-menu-dropdown.active').forEach(m => m.classList.remove('active'));
+    menu.classList.add('active');
+}
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.post-menu')) {
+        document.querySelectorAll('.post-menu-dropdown.active').forEach(m => m.classList.remove('active'));
+    }
+});
+
+function closePostMenu(postId) {
+    const menu = document.getElementById(`post-menu-${postId}`);
+    if (menu) menu.classList.remove('active');
+}
+
+function sharePost(postId, username, content) {
+    const postUrl = `${window.location.origin}/post/${postId}`;
+    if (navigator.share) {
+        navigator.share({title: `Post od ${username}`, text: content, url: postUrl});
+    } else {
+        navigator.clipboard.writeText(postUrl).then(() => alert('Link skopiowany!'));
+    }
+}
+
+async function react(postId, reactionType) {
+    const res = await fetch(`/react/${postId}/${reactionType}`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': '{{ csrf_token() }}' }
+    });
+    const data = await res.json();
+    const pill = document.querySelector(`[data-post-id="${postId}"]`);
+    if (pill) {
+        pill.querySelector('.reaction-plus .reaction-count').textContent = data.plus_count;
+        pill.querySelector('.reaction-minus .reaction-count').textContent = data.minus_count;
+        pill.querySelector('.reaction-plus').classList.toggle('active', data.user_reaction === 'plus');
+        pill.querySelector('.reaction-minus').classList.toggle('active', data.user_reaction === 'minus');
+    }
+}
+</script>
+{% endblock %}

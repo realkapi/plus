@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Ustawienia</h2>
+
+    <div class="settings-section">
+        <h3>Konto</h3>
+        <p><strong>Nazwa użytkownika:</strong> {{ session.get('username') }}</p>
+        <p><strong>ID użytkownika:</strong> {{ session.get('user_id') }}</p>
+
+        <button type="button" id="toggle-password-change" class="btn-secondary">Zmień hasło</button>
+
+        <div id="password-change-form" class="collapsible-form">
+            <form method="POST" action="/settings/change-password">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="password" name="old_password" placeholder="Stare hasło" required>
+                    <input type="password" name="new_password" placeholder="Nowe hasło" required>
+                    <input type="password" name="new_password2" placeholder="Powtórz nowe hasło" required>
+                <button type="submit">Zatwierdź zmianę hasła</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <h3>Wygląd</h3>
+        <div class="theme-toggle">
+            <label for="dark-mode-toggle">Tryb ciemny</label>
+            <input type="checkbox" id="dark-mode-toggle" class="toggle-switch">
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <h3>Ułatwienia dostępu</h3>
+
+        <!-- Sekcja mobile nav – działa z zmienną mobile_nav z routy -->
+<!--        <div class="theme-toggle">
+            <form method="POST" action="/settings" id="mobile-nav-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="mobile-nav-toggle">
+                    Nawigacja mobilna (ikony zamiast tekstu) – BETA
+                </label>
+                <input
+                    type="checkbox"
+                    id="mobile-nav-toggle"
+                    name="mobile_nav"
+                    class="toggle-switch"
+                    {% if mobile_nav == 1 %}checked{% endif %}
+                    onchange="document.getElementById('mobile-nav-form').submit();"
+                >
+            </form>
+        </div>-->
+
+        <div class="theme-toggle">
+            <label for="high-contrast-toggle">Wysoki kontrast</label>
+            <input type="checkbox" id="high-contrast-toggle" class="toggle-switch">
+        </div>
+
+        <div class="font-size-control">
+            <label>Rozmiar czcionki</label>
+            <div class="font-size-buttons">
+                <button type="button" class="font-btn" data-size="small">A</button>
+                <button type="button" class="font-btn active" data-size="normal">A</button>
+                <button type="button" class="font-btn" data-size="large">A</button>
+                <button type="button" class="font-btn" data-size="xlarge">A</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <h3>Niebezpieczna strefa</h3>
+        <p style="color: #65676b; font-size: 14px;">Usunięcie konta jest nieodwracalne!</p>
+        <form method="POST" action="/settings/delete-account" onsubmit="return confirm('Czy na pewno chcesz usunąć konto? Ta operacja jest nieodwracalna!');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" style="background: #dc3545;">Usuń konto</button>
+        </form>
+    </div>
+</div>
+
+<script>
+// === TRYB CIEMNY ===
+const darkModeToggle = document.getElementById('dark-mode-toggle');
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'dark') {
+    document.body.classList.add('dark-mode');
+    darkModeToggle.checked = true;
+}
+darkModeToggle.addEventListener('change', function() {
+    if (this.checked) {
+        document.body.classList.add('dark-mode');
+        localStorage.setItem('theme', 'dark');
+    } else {
+        document.body.classList.remove('dark-mode');
+        localStorage.setItem('theme', 'light');
+    }
+});
+
+// === WYSOKI KONTRAST ===
+const highContrastToggle = document.getElementById('high-contrast-toggle');
+const savedContrast = localStorage.getItem('highContrast');
+if (savedContrast === 'true') {
+    document.body.classList.add('high-contrast');
+    highContrastToggle.checked = true;
+}
+highContrastToggle.addEventListener('change', function() {
+    if (this.checked) {
+        document.body.classList.add('high-contrast');
+        localStorage.setItem('highContrast', 'true');
+    } else {
+        document.body.classList.remove('high-contrast');
+        localStorage.setItem('highContrast', 'false');
+    }
+});
+
+// === ROZMIAR CZCIONKI ===
+const fontButtons = document.querySelectorAll('.font-btn');
+const savedFontSize = localStorage.getItem('fontSize') || 'normal';
+// Załaduj zapisany rozmiar
+document.body.classList.add('font-' + savedFontSize);
+fontButtons.forEach(btn => {
+    if (btn.dataset.size === savedFontSize) {
+        btn.classList.add('active');
+    }
+});
+// Obsługa przycisków
+fontButtons.forEach(button => {
+    button.addEventListener('click', function() {
+        // Usuń wszystkie klasy rozmiaru czcionki
+        document.body.classList.remove('font-small', 'font-normal', 'font-large', 'font-xlarge');
+
+        // Usuń active z wszystkich przycisków
+        fontButtons.forEach(btn => btn.classList.remove('active'));
+
+        // Dodaj nową klasę i active
+        const size = this.dataset.size;
+        document.body.classList.add('font-' + size);
+        this.classList.add('active');
+
+        // Zapisz
+        localStorage.setItem('fontSize', size);
+    });
+});
+
+// === ROZWIJANIE FORMULARZA ZMIANY HASŁA ===
+const toggleBtn = document.getElementById('toggle-password-change');
+const passwordForm = document.getElementById('password-change-form');
+toggleBtn.addEventListener('click', function() {
+    if (passwordForm.classList.contains('active')) {
+        passwordForm.classList.remove('active');
+        toggleBtn.textContent = 'Zmień hasło';
+    } else {
+        passwordForm.classList.add('active');
+        toggleBtn.textContent = 'Anuluj';
+    }
+});
+</script>
+{% endblock %}

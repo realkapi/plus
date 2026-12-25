@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+
+        <!-- FLOATING UPLOAD BUTTON AKA FAB (fabi!?)-->
+
+
+{% if session.get('user_id') %}
+<div class="card-wrapper">
+    <div class="card" id="add-post-section">
+        <h2>Dodaj post</h2>
+        <form method="POST" action="/post" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <textarea name="content" placeholder="Co u Ciebie?" rows="3" required></textarea>
+            <div class="media-upload">
+                <label for="media-input" class="media-label">📎 Dodaj zdjęcie/film/plik</label>
+                <input type="file" id="media-input" name="media" accept="image/*,video/*,.pdf,.txt,.doc,.docx">
+                <span id="file-name"></span>
+            </div>
+            <button type="submit">Opublikuj</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        <!-- Ogłoszenia yolo, jak nie ma to zakomentuj całego tego diva -->
+
+
+<div class="card-wrapper">
+    <div class="card">
+        <div class="centered-text">
+            <!-- tu wpierdala się zawartość ogłoszenia :) -->
+            <!--<h3> W krótce w raz z pierwszymi urodzinami Plusa a może i nawet przed wyjdzie pierwsza wersja Alpha! </h3>
+            Dziękuję wam wszystkim za ten wspólny rok i mam nadzieje że przeżyjemy jak najdłużej! </p>
+            Niech monopoliści się duszą! </p>
+            <h5> - <img src="{{ url_for('static', filename='kapi.png') }}" alt="-Kapi" width=32px height=20px>, twórca Plusa</p>
+            </p>
+            <img src="{{ url_for('static', filename='wolff.gif') }}" alt="==="> :)-->
+            <div class="post-media">
+                <img src="{{ url_for('static', filename='ad/android-soon.png') }}" alt="===" width=stretch height=auto>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+        <!-- Posty terrorystów, nieuków, kurew, szmat, smerfów i tych fajnych ludzi -->
+
+
+
+<div class="card">
+    <h2>Feed</h2>
+
+    <div id="posts-container">
+        {% if posts %}
+            {% for post in posts %}
+                <!-- Tutaj jest dokładnie ten sam blok posta co wcześniej -->
+                {% include 'post_template.html' with context %}
+            {% endfor %}
+        {% else %}
+            <img src="{{ url_for('static', filename='wolff.gif') }}" alt="===">
+            <p>🦗 Brak postów. Bądź pierwszy!</p>
+        {% endif %}
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Przycisk "Załaduj więcej" - jako osobna klasa pod feedem -->
+<div id="load-more-wrapper" style="text-align: center; margin: 30px 0 50px;">
+    {% if has_more %}
+    <img src="{{ url_for('static', filename='wolff.gif') }}"></p>
+    <button id="load-more-btn" class="btn-secondary" style="padding: 12px 40px; font-size: 16px;">
+        Załaduj więcej postów ↓
+    </button>
+    {% endif %}
+</div>
+
+{% if session.get('user_id') %}
+<button id="fab-button" class="fab">
+    <img src="{{ url_for('static', filename='add.png') }}" alt="Dodaj post" class="fab-icon">
+</button>
+{% endif %}
+
+
+
+
+
+
+
+
+
+
+<script>
+// ====================== MENU ZĘBATKA ======================
+function togglePostMenu(event, postId) {
+    event.stopImmediatePropagation();
+
+    const menu = document.getElementById(`post-menu-${postId}`);
+    if (!menu) return;
+
+    // Jeśli menu jest otwarte → zamknij je (kliknięcie na tę samą zębatkę)
+    if (menu.classList.contains('active')) {
+        menu.classList.remove('active');
+        return;
+    }
+
+    // Zamknij wszystkie inne menu
+    document.querySelectorAll('.post-menu-dropdown.active').forEach(m => {
+        m.classList.remove('active');
+    });
+
+    menu.classList.add('active');
+}
+
+// Zamykanie po kliknięciu poza menu
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.post-menu')) {
+        document.querySelectorAll('.post-menu-dropdown.active').forEach(menu => {
+            menu.classList.remove('active');
+        });
+    }
+});
+
+function closePostMenu(postId) {
+    const menu = document.getElementById(`post-menu-${postId}`);
+    if (menu) menu.classList.remove('active');
+}
+
+// ====================== POZOSTAŁE FUNKCJE ======================
+function copyPostLink(postId) {
+    const postUrl = `${window.location.origin}/post/${postId}`;
+    navigator.clipboard.writeText(postUrl).then(() => alert('Link skopiowany!'));
+}
+
+function sharePost(postId, username, content) {
+    const postUrl = `${window.location.origin}/post/${postId}`;
+    if (navigator.share) {
+        navigator.share({title: `Post od ${username}`, text: content, url: postUrl});
+    } else {
+        navigator.clipboard.writeText(postUrl).then(() => alert('Link skopiowany!'));
+    }
+}
+
+async function react(postId, reactionType) {
+    const res = await fetch(`/react/${postId}/${reactionType}`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': '{{ csrf_token() }}' }
+    });
+    const data = await res.json();
+    const pill = document.querySelector(`[data-post-id="${postId}"]`);
+    if (pill) {
+        pill.querySelector('.reaction-plus .reaction-count').textContent = data.plus_count;
+        pill.querySelector('.reaction-minus .reaction-count').textContent = data.minus_count;
+        pill.querySelector('.reaction-plus').classList.toggle('active', data.user_reaction === 'plus');
+        pill.querySelector('.reaction-minus').classList.toggle('active', data.user_reaction === 'minus');
+    }
+}
+
+// ====================== LOAD MORE ======================
+let currentOffset = {{ posts|length }};
+let isLoading = false;
+
+const loadMoreBtn = document.getElementById('load-more-btn');
+
+if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', function() {
+        if (isLoading) return;
+        isLoading = true;
+
+        const btn = this;
+        const originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Ładowanie...";
+
+        fetch(`/load-more-posts?offset=${currentOffset}`)
+            .then(res => res.ok ? res.json() : Promise.reject())
+            .then(data => {
+                const container = document.getElementById('posts-container');
+
+                data.posts.forEach(post => {
+                    const isOwner = post.is_owner;
+
+                    const postHTML = `
+                    <div class="post">
+                        <div class="post-header-flex">
+                            <div class="post-user-info">
+                                ${post.avatar ?
+                                    `<a href="/profile/${post.username}" class="post-avatar-img-link"><img src="/uploads/${post.avatar}" class="post-avatar-img-small"></a>` :
+                                    `<a href="/profile/${post.username}" class="post-avatar">${post.username[0].toUpperCase()}</a>`}
+                                <a href="/profile/${post.username}" class="post-username">${post.username}</a>
+                                <span class="post-time">${post.created_at}</span>
+                            </div>
+
+                            <div class="post-menu">
+                                <button class="post-menu-btn" onclick="togglePostMenu(event, ${post.id})">
+                                    <img src="{{ url_for('static', filename='settings1.png') }}" alt="⚙️" class="post-menu-icon">
+                                </button>
+                                <div class="post-menu-dropdown" id="post-menu-${post.id}">
+                                    <button onclick="sharePost(${post.id}, '${post.username}', '${(post.content || '').replace(/'/g, "\\'").substring(0,60)}'); closePostMenu(${post.id})" class="menu-item">📎 Udostępnij</button>
+
+                                    ${isOwner ? `
+                                    <a href="/edit-post/${post.id}" class="menu-item" onclick="closePostMenu(${post.id})">✏️ Edytuj</a>
+                                    <form method="POST" action="/post/delete/${post.id}" style="margin:0;" onsubmit="return confirm('Na pewno usunąć ten post?')">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="menu-item delete-btn" onclick="closePostMenu(${post.id})">🗑️ Usuń</button>
+                                    </form>` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="post-content">${post.content}</div>
+
+                        ${post.media_file ? `
+                        <div class="post-media">
+                            ${post.media_type === 'image' ? `<img src="/uploads/${post.media_file}" class="post-image">` :
+                              post.media_type === 'video' ? `<video controls class="post-video"><source src="/uploads/${post.media_file}"></video>` :
+                              `<a href="/uploads/${post.media_file}" class="post-file" download>📄 ${post.media_file}</a>`}
+                        </div>` : ''}
+
+                        <div class="post-actions">
+                            <div class="reaction-pill" data-post-id="${post.id}">
+                                <button class="reaction-btn reaction-plus ${post.user_reaction === 'plus' ? 'active' : ''}" onclick="react(${post.id}, 'plus')">
+                                    <span class="reaction-icon">+</span><span class="reaction-count">${post.plus_count}</span>
+                                </button>
+                                <button class="reaction-btn reaction-minus ${post.user_reaction === 'minus' ? 'active' : ''}" onclick="react(${post.id}, 'minus')">
+                                    <span class="reaction-icon">−</span><span class="reaction-count">${post.minus_count}</span>
+                                </button>
+                            </div>
+                            <div class="action-pill">
+                                <button class="action-btn" onclick="window.location.href='/post/${post.id}'">
+                                    🗨️ Komentarze: <span class="action-count">${post.comment_count ?? 0}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+
+                    container.insertAdjacentHTML('beforeend', postHTML);
+                });
+
+                currentOffset += data.posts.length;
+
+                if (!data.has_more) {
+                    document.getElementById('load-more-wrapper').innerHTML = '<p style="color:#888; margin:30px 0;">Koniec postów</p>';
+                } else {
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                }
+            })
+            .catch(() => {
+                btn.textContent = "Błąd – spróbuj ponownie";
+                setTimeout(() => { btn.disabled = false; btn.textContent = originalText; }, 2500);
+            })
+            .finally(() => isLoading = false);
+    });
+}
+
+// FAB + media
+{% if session.get('user_id') %}
+document.getElementById('fab-button').addEventListener('click', () => {
+    document.getElementById('add-post-section').classList.toggle('sticky-post');
+});
+document.getElementById('media-input').addEventListener('change', function() {
+    document.getElementById('file-name').textContent = this.files[0]?.name || '';
+});
+{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card2">
+    <h1>🔍 Debug: {{ title }}</h1>
+    <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+        <tr style="border-bottom: 1px solid #ccc;">
+            {% for col in columns %}
+            <th style="text-align: left; padding: 8px;">{{ col }}</th>
+            {% endfor %}
+        </tr>
+        {% for row in rows %}
+        <tr style="border-bottom: 1px solid #eee;">
+            {% for col in columns %}
+            <td style="padding: 8px;">{{ row[col] }}</td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+        {% if not rows %}
+        <tr><td colspan="{{ columns|length }}" style="padding: 8px;">Brak danych.</td></tr>
+        {% endif %}
+    </table>
+    <a href="/debug"><button style="margin-top: 20px;">← Wróć do menu</button></a>
+</div>
+{% endblock %}

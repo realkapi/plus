@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Edytuj post</h2>
+
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <textarea name="content" rows="5" required>{{ post.content }}</textarea>
+
+        {% if post.media_file %}
+        <div style="margin-top: 10px;">
+            <p>📎 Załącznik: <strong>{{ post.media_file }}</strong></p>
+            <button type="submit" name="action" value="delete_media"
+                onclick="return confirm('Usunąć załącznik?')">
+                🗑️ Usuń załącznik
+            </button>
+        </div>
+        {% endif %}
+
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <button type="submit" name="action" value="save">💾 Zapisz zmiany</button>
+            <a href="/post/{{ post.id }}" class="btn-cancel">❌ Anuluj</a>
+            <button type="submit" name="action" value="delete_post"
+                style="margin-left: auto; background: #c0392b;"
+                onclick="return confirm('Na pewno usunąć cały post? Tej operacji nie można cofnąć.')">
+                🗑️ Usuń post
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

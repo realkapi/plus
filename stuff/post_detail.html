@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="post-detail-container">
+
+    <!-- === GŁÓWNY POST === -->
+    <div class="card">
+        <div class="post">
+            <div class="post-header-flex">
+                <div class="post-user-info">
+                    {% if post.avatar %}
+                        <a href="/profile/{{ post.username }}" class="post-avatar-img-link">
+                            <img src="/uploads/{{ post.avatar }}" alt="Avatar" class="post-avatar-img-small">
+                        </a>
+                    {% else %}
+                        <a href="/profile/{{ post.username }}" class="post-avatar">
+                            {{ post.username[0].upper() }}
+                        </a>
+                    {% endif %}
+                    <a href="/profile/{{ post.username }}" class="post-username">{{ post.username }}</a>
+                    <span class="post-time">{{ post.created_at }}</span>
+                </div>
+
+                <!-- MENU ZĘBATKA -->
+                {% if session.get('username') == post.username %}
+                <div class="post-menu">
+                    <button class="post-menu-btn" onclick="togglePostMenu(event, {{ post.id }})">
+                        <img src="{{ url_for('static', filename='settings1.png') }}" alt="⚙️" class="post-menu-icon">
+                    </button>
+                    <div class="post-menu-dropdown" id="post-menu-{{ post.id }}">
+                        <a href="/edit-post/{{ post.id }}" class="menu-item">✏️ Edytuj post</a>
+                        <form method="POST" action="/post/delete/{{ post.id }}" style="margin: 0;" onsubmit="return confirm('Na pewno chcesz usunąć ten post?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="menu-item delete-btn">🗑️ Usuń post</button>
+                        </form>
+                        <button onclick="sharePost({{ post.id }})" class="menu-item">🔗 Udostępnij</button>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="post-content">{{ post.content }}</div>
+
+            {% if post.media_file %}
+            <div class="post-media">
+                {% if post.media_type == 'image' %}
+                    <img src="/uploads/{{ post.media_file }}" alt="Zdjęcie" class="post-image">
+                {% elif post.media_type == 'video' %}
+                    <video controls class="post-video">
+                        <source src="/uploads/{{ post.media_file }}">
+                    </video>
+                {% else %}
+                    <a href="/uploads/{{ post.media_file }}" class="post-file" download>📄 {{ post.media_file }}</a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- REAKCJE -->
+            <div style="margin: 0px 0 10px 0px;">
+                <div class="reaction-pill" data-post-id="{{ post.id }}">
+                    <button class="reaction-btn reaction-plus" onclick="react({{ post.id }}, 'plus')">
+                        <span class="reaction-icon">+</span>
+                        <span class="reaction-count" id="plus-count-{{ post.id }}">0</span>
+                    </button>
+                    <button class="reaction-btn reaction-minus" onclick="react({{ post.id }}, 'minus')">
+                        <span class="reaction-icon">−</span>
+                        <span class="reaction-count" id="minus-count-{{ post.id }}">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- === SCALONA SEKCJA KOMENTARZY === -->
+    <div class="card comments-section">
+        <h2>Komentarze ({{ comments|length }})</h2>
+
+        <!-- Formularz -->
+        {% if session.get('user_id') %}
+        <div class="comment-form">
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <textarea name="content" placeholder="Napisz komentarz..." rows="3" required></textarea>
+                <button type="submit">💬 Opublikuj komentarz</button>
+            </form>
+        </div>
+        {% else %}
+        <div class="no-comments-login" style="margin: 20px 0; text-align: center;">
+            <strong>Zaloguj się, aby dodawać komentarze</strong><br>
+            <a href="/login" class="btn-login">Zaloguj się</a>
+            <p style="margin-top: 10px;">Nie masz konta? <a href="/register">Zarejestruj się</a>. To tylko chwila!</p>
+        </div>
+        {% endif %}
+
+        <!-- Lista komentarzy -->
+        <div class="comment-list">
+            {% if comments|length == 0 %}
+                <div class="no-comments">🦗 Brak komentarzy. Bądź pierwszy!</div>
+            {% else %}
+                {% for c in comments %}
+                <div class="comment">
+                    <div class="comment-header">
+                        {% if c.avatar %}
+                            <img src="/uploads/{{ c.avatar }}" alt="Avatar" class="comment-avatar">
+                        {% else %}
+                            <div class="comment-avatar-text">{{ c.username[0].upper() }}</div>
+                        {% endif %}
+                        <a href="/profile/{{ c.username }}" class="comment-username","avatar-link">{{ c.username }}</a>
+                        <span class="comment-time">{{ c.created_at }}</span>
+                    </div>
+                    <div class="comment-content">{{ c.content }}</div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// === REAKCJE ===
+async function react(postId, reactionType) {
+    const res = await fetch(`/react/${postId}/${reactionType}`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': '{{ csrf_token() }}' }
+    });
+    if (!res.ok) return;
+
+    const data = await res.json();
+
+    document.getElementById(`plus-count-${postId}`).textContent = data.plus_count;
+    document.getElementById(`minus-count-${postId}`).textContent = data.minus_count;
+
+    const plusBtn = document.querySelector(`.reaction-pill[data-post-id="${postId}"] .reaction-plus`);
+    const minusBtn = document.querySelector(`.reaction-pill[data-post-id="${postId}"] .reaction-minus`);
+
+    plusBtn.classList.toggle('active', data.user_reaction === 'plus');
+    minusBtn.classList.toggle('active', data.user_reaction === 'minus');
+}
+
+// Ładowanie aktualnych reakcji przy otwarciu strony
+document.addEventListener('DOMContentLoaded', () => {
+    const postId = {{ post.id }};
+    fetch(`/react-status/${postId}`)
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById(`plus-count-${postId}`).textContent = data.plus_count;
+            document.getElementById(`minus-count-${postId}`).textContent = data.minus_count;
+            document.querySelector(`.reaction-pill[data-post-id="${postId}"] .reaction-plus`)
+                .classList.toggle('active', data.user_reaction === 'plus');
+            document.querySelector(`.reaction-pill[data-post-id="${postId}"] .reaction-minus`)
+                .classList.toggle('active', data.user_reaction === 'minus');
+        });
+});
+
+// === MENU ZĘBATKA ===
+function togglePostMenu(event, postId) {
+    event.stopImmediatePropagation();
+    const menu = document.getElementById(`post-menu-${postId}`);
+    document.querySelectorAll('.post-menu-dropdown').forEach(m => {
+        if (m !== menu) m.classList.remove('active');
+    });
+    menu.classList.toggle('active');
+}
+
+document.addEventListener('click', () => {
+    document.querySelectorAll('.post-menu-dropdown').forEach(menu => {
+        menu.classList.remove('active');
+    });
+});
+
+// === UDOSTĘPNIJ ===
+function sharePost(postId) {
+    const url = window.location.origin + '/post/' + postId;
+    navigator.clipboard.writeText(url).then(() => {
+        const toast = document.createElement('div');
+        toast.textContent = '✅ Link skopiowany!';
+        toast.style.cssText = `
+            position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+            background: #ff5733; color: white; padding: 12px 24px; border-radius: 8px;
+            font-weight: bold; z-index: 10000; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        `;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    });
+
+    document.querySelectorAll('.post-menu-dropdown').forEach(m => m.classList.remove('active'));
+}
+</script>
+
+{% endblock %}
